@@ -792,7 +792,8 @@ $("logoutBtn").addEventListener("click",async()=>{if(!confirm("로그아웃할�
 
 // ---- 백업 내보내기 / 가져오기 (같은 형식) ----
 async function exportBackup(){const name="pastelledger-backup-"+today()+".json",file=new File([JSON.stringify(plain())],name,{type:"application/json"});
-  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
+  // 공유가 취소 아닌 이유로 실패하면(삼성 인터넷 등) 다운로드로
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")throw e}}
   const a=el("a",{href:URL.createObjectURL(file),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $("expBtn").addEventListener("click",()=>exportBackup().then(()=>$("impMsg").textContent="백업 파일을 만들었어요.",e=>$("impMsg").textContent=e&&e.name==="AbortError"?"백업을 취소했어요.":"백업을 만들지 못했어요."));
 $("impFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const msg=$("impMsg");
